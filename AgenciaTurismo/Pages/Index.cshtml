@@ -1,10 +1,36 @@
 ﻿@page
 @model IndexModel
+@* Exercício: 7 *@
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Início";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<h2>Pacotes turísticos</h2>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Título</th>
+            <th>Data de início</th>
+            <th>Duração</th>
+            <th>Diária (R$)</th>
+            <th>Vagas restantes</th>
+            <th>Situação</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var pacote in Model.Pacotes)
+        {
+            <tr>
+                <td>@pacote.Titulo</td>
+                <td>@pacote.DataInicio.ToString("dd/MM/yyyy")</td>
+                <td>@pacote.DuracaoDias dias</td>
+                <td>@pacote.Preco.ToString("C")</td>
+                <td>@Model.Vagas(pacote)</td>
+                <td>@Model.Situacao(pacote)</td>
+                <td><a asp-page="/PacoteTuristicoDetails" asp-route-id="@pacote.Id">Detalhes</a></td>
+            </tr>
+        }
+    </tbody>
+</table>

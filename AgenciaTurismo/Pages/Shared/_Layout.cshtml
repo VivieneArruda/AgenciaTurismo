@@ -23,6 +23,18 @@
                             <a class="nav-link text-dark" asp-area="" asp-page="/Index">Início</a>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-page="/CreateCliente">Novo cliente</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-page="/CreatePacoteTuristico">Novo pacote</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-page="/CreateReserva">Nova reserva</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-page="/ViewNotes">Notas</a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-page="/CalcularDesconto">Desconto</a>
                         </li>
                         <li class="nav-item">
@@ -38,6 +50,10 @@
     </header>
     <div class="container">
         <main role="main" class="pb-3">
+            @if (TempData["Mensagem"] != null)
+            {
+                <div class="alert alert-success">@TempData["Mensagem"]</div>
+            }
             @RenderBody()
         </main>
     </div>
