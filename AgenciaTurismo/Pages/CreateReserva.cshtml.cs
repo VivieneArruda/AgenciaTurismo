@@ -1,7 +1,8 @@
-﻿// Exercício: 5
+﻿// Exercício: 5 e 12
 using AgenciaTurismo.Data;
 using AgenciaTurismo.Models;
 using AgenciaTurismo.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -9,6 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AgenciaTurismo.Pages;
 
+[Authorize]
 public class CreateReservaModel : PageModel
 {
     private readonly AgenciaTurismoContext _context;

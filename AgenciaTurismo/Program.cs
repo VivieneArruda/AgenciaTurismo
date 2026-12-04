@@ -1,8 +1,9 @@
-﻿// Exercício: 2, 4, 9 e 10
+﻿// Exercício: 2, 4, 9, 10 e 12
 using System.Globalization;
 using AgenciaTurismo.Data;
 using AgenciaTurismo.Models;
 using AgenciaTurismo.Services;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,6 +13,10 @@ builder.Services.AddRazorPages();
 builder.Services.AddDbContext<AgenciaTurismoContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("AgenciaTurismoContext")));
 builder.Services.AddScoped<ReservaService>();
+
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(o => o.LoginPath = "/Login");
+builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
@@ -41,6 +46,7 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();

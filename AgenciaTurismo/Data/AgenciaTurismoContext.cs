@@ -1,4 +1,4 @@
-// Exercício: 9 e 10
+﻿// Exercício: 9, 10 e 12
 using AgenciaTurismo.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -40,6 +40,9 @@ public class AgenciaTurismoContext : DbContext
             .WithMany(p => p.Reservas)
             .HasForeignKey(r => r.PacoteTuristicoId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Reserva>()
+            .HasQueryFilter(r => !r.IsDeleted);
 
         modelBuilder.Entity<Cliente>()
             .HasIndex(c => c.Email)

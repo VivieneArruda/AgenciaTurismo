@@ -1,4 +1,4 @@
-﻿// Exercício: 4 e 10
+﻿// Exercício: 4, 10 e 12
 using System.ComponentModel.DataAnnotations;
 
 namespace AgenciaTurismo.Models;

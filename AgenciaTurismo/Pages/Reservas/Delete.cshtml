@@ -1,13 +1,15 @@
 ﻿@page
 @model AgenciaTurismo.Pages.Reservas.DeleteModel
-@* Exercício: 11 *@
+@* Exercício: 11 e 12 *@
 @{
     ViewData["Title"] = "Excluir reserva";
 }
 
 <h2>Excluir reserva</h2>
 
-<p>Tem certeza que deseja excluir esta reserva?</p>
+<div class="alert alert-warning">
+    A reserva vai ser cancelada, mas os dados continuam guardados no sistema.
+</div>
 
 <dl class="row">
     <dt class="col-sm-3">Cliente</dt>
@@ -34,6 +36,6 @@
 
 <form method="post">
     <input type="hidden" name="id" value="@Model.Reserva.Id" />
-    <button type="submit" class="btn btn-danger">Excluir</button>
+    <button type="submit" class="btn btn-danger">Cancelar reserva</button>
     <a asp-page="./Index" class="btn btn-secondary">Voltar</a>
 </form>

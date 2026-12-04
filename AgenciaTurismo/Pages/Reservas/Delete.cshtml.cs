@@ -1,12 +1,15 @@
-﻿// Exercício: 11
+﻿// Exercício: 11 e 12
 using AgenciaTurismo.Data;
 using AgenciaTurismo.Models;
+using AgenciaTurismo.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 
 namespace AgenciaTurismo.Pages.Reservas;
 
+[Authorize]
 public class DeleteModel : PageModel
 {
     private readonly AgenciaTurismoContext _context;
@@ -58,13 +61,18 @@ public class DeleteModel : PageModel
 
         var reserva = await _context.Reservas.FindAsync(id);
 
-        if (reserva != null)
+        if (reserva == null)
         {
-            _context.Reservas.Remove(reserva);
-            await _context.SaveChangesAsync();
+            return NotFound();
         }
 
-        TempData["Mensagem"] = "Reserva excluída.";
+        reserva.IsDeleted = true;
+        reserva.DeletedAt = DateTime.Now;
+        await _context.SaveChangesAsync();
+
+        SistemaLog.Gravar($"Reserva {reserva.Id} cancelada (exclusão lógica).");
+
+        TempData["Mensagem"] = "Reserva cancelada.";
         return RedirectToPage("./Index");
     }
 }
