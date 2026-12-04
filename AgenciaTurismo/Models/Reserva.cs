@@ -1,10 +1,14 @@
-// Exercício: 10
+﻿// Exercício: 4 e 10
 using System.ComponentModel.DataAnnotations;
 
 namespace AgenciaTurismo.Models;
 
+public delegate void CapacityReachedHandler(string mensagem);
+
 public class Reserva
 {
+    public static event CapacityReachedHandler? CapacityReached;
+
     public int Id { get; set; }
 
     [Display(Name = "Cliente")]
@@ -35,4 +39,12 @@ public class Reserva
     public bool IsDeleted { get; set; }
 
     public DateTime? DeletedAt { get; set; }
+
+    public static void VerificarCapacidade(PacoteTuristico pacote, int totalReservas)
+    {
+        if (totalReservas >= pacote.CapacidadeMaxima)
+        {
+            CapacityReached?.Invoke($"O pacote {pacote.Titulo} atingiu o limite de {pacote.CapacidadeMaxima} participantes.");
+        }
+    }
 }

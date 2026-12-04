@@ -1,0 +1,36 @@
+﻿@page
+@model CalcularDescontoModel
+@* Exercício: 1 *@
+@{
+    ViewData["Title"] = "Desconto";
+}
+
+<h2>Desconto de 10% na diária</h2>
+
+<div class="row">
+    <div class="col-md-5">
+        <form method="post">
+            <div class="mb-3">
+                <label asp-for="Preco" class="form-label"></label>
+                <input asp-for="Preco" type="number" step="0.01" class="form-control" />
+                <span asp-validation-for="Preco" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Calcular</button>
+        </form>
+
+        @if (Model.Calculado)
+        {
+            <div class="card mt-4">
+                <div class="card-body">
+                    <p class="mb-1">Preço original: <strong>@Model.Preco.ToString("C")</strong></p>
+                    <p class="mb-1">Desconto: <strong>@Model.ValorDesconto.ToString("C")</strong></p>
+                    <p class="mb-0">Preço final: <strong class="text-success">@Model.PrecoFinal.ToString("C")</strong></p>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

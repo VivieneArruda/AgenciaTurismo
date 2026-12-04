@@ -1,6 +1,8 @@
-// Exercício: 9 e 10
+﻿// Exercício: 2, 4, 9 e 10
 using System.Globalization;
 using AgenciaTurismo.Data;
+using AgenciaTurismo.Models;
+using AgenciaTurismo.Services;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,6 +11,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorPages();
 builder.Services.AddDbContext<AgenciaTurismoContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("AgenciaTurismoContext")));
+builder.Services.AddScoped<ReservaService>();
 
 var app = builder.Build();
 
@@ -42,5 +45,9 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 app.MapRazorPages().WithStaticAssets();
+
+Reserva.CapacityReached += mensagem => Console.WriteLine("ALERTA: " + mensagem);
+
+SistemaLog.Gravar("Sistema iniciado.");
 
 app.Run();
