@@ -1,79 +1,85 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
+﻿// Exercício: 11
+using System.ComponentModel.DataAnnotations;
 using AgenciaTurismo.Data;
 using AgenciaTurismo.Models;
+using AgenciaTurismo.Services;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 
-namespace AgenciaTurismo.Pages_Reservas
+namespace AgenciaTurismo.Pages.Reservas;
+
+public class EditModel : PageModel
 {
-    public class EditModel : PageModel
-    {
-        private readonly AgenciaTurismo.Data.AgenciaTurismoContext _context;
+    private readonly AgenciaTurismoContext _context;
 
-        public EditModel(AgenciaTurismo.Data.AgenciaTurismoContext context)
+    public EditModel(AgenciaTurismoContext context)
+    {
+        _context = context;
+    }
+
+    public Reserva Reserva { get; set; } = null!;
+
+    [BindProperty]
+    public int Id { get; set; }
+
+    [BindProperty]
+    [Display(Name = "Responsável pela viagem")]
+    [Required(ErrorMessage = "Informe o nome do responsável.")]
+    [MinLength(3, ErrorMessage = "O nome do responsável precisa ter pelo menos 3 caracteres.")]
+    [StringLength(100, ErrorMessage = "O nome pode ter no máximo 100 caracteres.")]
+    public string NomeResponsavel { get; set; } = string.Empty;
+
+    public async Task<IActionResult> OnGetAsync(int? id)
+    {
+        if (id == null)
         {
-            _context = context;
+            return NotFound();
         }
 
-        [BindProperty]
-        public Reserva Reserva { get; set; } = default!;
+        var reserva = await BuscarAsync(id.Value);
 
-        public async Task<IActionResult> OnGetAsync(int? id)
+        if (reserva == null)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            return NotFound();
+        }
 
-            var reserva =  await _context.Reservas.FirstOrDefaultAsync(m => m.Id == id);
-            if (reserva == null)
-            {
-                return NotFound();
-            }
+        Reserva = reserva;
+        Id = reserva.Id;
+        NomeResponsavel = reserva.NomeResponsavel;
+
+        return Page();
+    }
+
+    public async Task<IActionResult> OnPostAsync()
+    {
+        var reserva = await BuscarAsync(Id);
+
+        if (reserva == null)
+        {
+            return NotFound();
+        }
+
+        if (!ModelState.IsValid)
+        {
             Reserva = reserva;
-           ViewData["ClienteId"] = new SelectList(_context.Clientes, "Id", "Email");
-           ViewData["PacoteTuristicoId"] = new SelectList(_context.PacotesTuristicos, "Id", "Titulo");
             return Page();
         }
 
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more information, see https://aka.ms/RazorPagesCRUD.
-        public async Task<IActionResult> OnPostAsync()
-        {
-            if (!ModelState.IsValid)
-            {
-                return Page();
-            }
+        reserva.NomeResponsavel = NomeResponsavel;
+        await _context.SaveChangesAsync();
 
-            _context.Attach(Reserva).State = EntityState.Modified;
+        SistemaLog.Gravar($"Reserva {reserva.Id} alterada.");
 
-            try
-            {
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!ReservaExists(Reserva.Id))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
-            }
+        TempData["Mensagem"] = "Reserva alterada com sucesso.";
+        return RedirectToPage("./Index");
+    }
 
-            return RedirectToPage("./Index");
-        }
-
-        private bool ReservaExists(int id)
-        {
-            return _context.Reservas.Any(e => e.Id == id);
-        }
+    private async Task<Reserva?> BuscarAsync(int id)
+    {
+        return await _context.Reservas
+            .Include(r => r.Cliente)
+            .Include(r => r.PacoteTuristico)
+            .FirstOrDefaultAsync(r => r.Id == id);
     }
 }

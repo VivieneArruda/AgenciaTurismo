@@ -1,66 +1,40 @@
-@page
-@model AgenciaTurismo.Pages_Reservas.EditModel
-
+﻿@page
+@model AgenciaTurismo.Pages.Reservas.EditModel
+@* Exercício: 11 *@
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Editar reserva";
 }
 
-<h1>Edit</h1>
+<h2>Editar reserva</h2>
 
-<h4>Reserva</h4>
-<hr />
 <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-6">
+        <dl class="row">
+            <dt class="col-sm-4">Cliente</dt>
+            <dd class="col-sm-8">@Model.Reserva.Cliente?.Nome</dd>
+
+            <dt class="col-sm-4">Pacote</dt>
+            <dd class="col-sm-8">@Model.Reserva.PacoteTuristico?.Titulo</dd>
+
+            <dt class="col-sm-4">Data da viagem</dt>
+            <dd class="col-sm-8">@Model.Reserva.DataViagem.ToString("dd/MM/yyyy")</dd>
+        </dl>
+
         <form method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="Reserva.Id" />
-            <div class="form-group">
-                <label asp-for="Reserva.ClienteId" class="control-label"></label>
-                <select asp-for="Reserva.ClienteId" class="form-control" asp-items="ViewBag.ClienteId" ></select>
-                <span asp-validation-for="Reserva.ClienteId" class="text-danger"></span>
+            <input type="hidden" asp-for="Id" />
+
+            <div class="mb-3">
+                <label asp-for="NomeResponsavel" class="form-label"></label>
+                <input asp-for="NomeResponsavel" class="form-control" />
+                <span asp-validation-for="NomeResponsavel" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="Reserva.PacoteTuristicoId" class="control-label"></label>
-                <select asp-for="Reserva.PacoteTuristicoId" class="form-control" asp-items="ViewBag.PacoteTuristicoId" ></select>
-                <span asp-validation-for="Reserva.PacoteTuristicoId" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Reserva.DataReserva" class="control-label"></label>
-                <input asp-for="Reserva.DataReserva" class="form-control" />
-                <span asp-validation-for="Reserva.DataReserva" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Reserva.DataViagem" class="control-label"></label>
-                <input asp-for="Reserva.DataViagem" class="form-control" />
-                <span asp-validation-for="Reserva.DataViagem" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-<span class="text-danger">*</span>
-                <label asp-for="Reserva.NomeResponsavel" class="control-label"></label>
-                <input asp-for="Reserva.NomeResponsavel" class="form-control" aria-required="true"/>
-                <span asp-validation-for="Reserva.NomeResponsavel" class="text-danger"></span>
-            </div>
-            <div class="form-group form-check">
-                <label class="form-check-label">
-                    <input class="form-check-input" asp-for="Reserva.IsDeleted" /> @Html.DisplayNameFor(model => model.Reserva.IsDeleted)
-                </label>
-            </div>
-            <div class="form-group">
-                <label asp-for="Reserva.DeletedAt" class="control-label"></label>
-                <input asp-for="Reserva.DeletedAt" class="form-control" />
-                <span asp-validation-for="Reserva.DeletedAt" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
-            </div>
+
+            <button type="submit" class="btn btn-primary">Salvar</button>
+            <a asp-page="./Index" class="btn btn-secondary">Voltar</a>
         </form>
     </div>
 </div>
 
-<div>
-    <a asp-page="./Index">Back to List</a>
-</div>
-
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <partial name="_ValidationScriptsPartial" />
 }

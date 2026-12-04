@@ -1,31 +1,28 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
+﻿// Exercício: 11
 using AgenciaTurismo.Data;
 using AgenciaTurismo.Models;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 
-namespace AgenciaTurismo.Pages_Reservas
+namespace AgenciaTurismo.Pages.Reservas;
+
+public class IndexModel : PageModel
 {
-    public class IndexModel : PageModel
+    private readonly AgenciaTurismoContext _context;
+
+    public IndexModel(AgenciaTurismoContext context)
     {
-        private readonly AgenciaTurismo.Data.AgenciaTurismoContext _context;
+        _context = context;
+    }
 
-        public IndexModel(AgenciaTurismo.Data.AgenciaTurismoContext context)
-        {
-            _context = context;
-        }
+    public List<Reserva> Reservas { get; set; } = new();
 
-        public IList<Reserva> Reserva { get;set; } = default!;
-
-        public async Task OnGetAsync()
-        {
-            Reserva = await _context.Reservas
-                .Include(r => r.Cliente)
-                .Include(r => r.PacoteTuristico).ToListAsync();
-        }
+    public async Task OnGetAsync()
+    {
+        Reservas = await _context.Reservas
+            .Include(r => r.Cliente)
+            .Include(r => r.PacoteTuristico)
+            .OrderByDescending(r => r.DataReserva)
+            .ToListAsync();
     }
 }

@@ -1,62 +1,70 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+﻿// Exercício: 11
+using AgenciaTurismo.Data;
+using AgenciaTurismo.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
-using AgenciaTurismo.Data;
-using AgenciaTurismo.Models;
 
-namespace AgenciaTurismo.Pages_Reservas
+namespace AgenciaTurismo.Pages.Reservas;
+
+public class DeleteModel : PageModel
 {
-    public class DeleteModel : PageModel
+    private readonly AgenciaTurismoContext _context;
+
+    public DeleteModel(AgenciaTurismoContext context)
     {
-        private readonly AgenciaTurismo.Data.AgenciaTurismoContext _context;
+        _context = context;
+    }
 
-        public DeleteModel(AgenciaTurismo.Data.AgenciaTurismoContext context)
+    public Reserva Reserva { get; set; } = null!;
+
+    public string Destinos { get; set; } = string.Empty;
+
+    public async Task<IActionResult> OnGetAsync(int? id)
+    {
+        if (id == null)
         {
-            _context = context;
-        }
-
-        [BindProperty]
-        public Reserva Reserva { get; set; } = default!;
-
-        public async Task<IActionResult> OnGetAsync(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var reserva = await _context.Reservas.FirstOrDefaultAsync(m => m.Id == id);
-
-            if (reserva is not null)
-            {
-                Reserva = reserva;
-
-                return Page();
-            }
-
             return NotFound();
         }
 
-        public async Task<IActionResult> OnPostAsync(int? id)
+        var reserva = await _context.Reservas
+            .Include(r => r.Cliente)
+            .Include(r => r.PacoteTuristico!)
+                .ThenInclude(p => p.Destinos)
+                    .ThenInclude(d => d.PaisDestino)
+            .FirstOrDefaultAsync(r => r.Id == id);
+
+        if (reserva == null)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var reserva = await _context.Reservas.FindAsync(id);
-            if (reserva != null)
-            {
-                Reserva = reserva;
-                _context.Reservas.Remove(Reserva);
-                await _context.SaveChangesAsync();
-            }
-
-            return RedirectToPage("./Index");
+            return NotFound();
         }
+
+        Reserva = reserva;
+
+        if (reserva.PacoteTuristico != null)
+        {
+            Destinos = string.Join(", ", reserva.PacoteTuristico.Destinos.Select(d => $"{d.Nome} - {d.PaisDestino?.Nome}"));
+        }
+
+        return Page();
+    }
+
+    public async Task<IActionResult> OnPostAsync(int? id)
+    {
+        if (id == null)
+        {
+            return NotFound();
+        }
+
+        var reserva = await _context.Reservas.FindAsync(id);
+
+        if (reserva != null)
+        {
+            _context.Reservas.Remove(reserva);
+            await _context.SaveChangesAsync();
+        }
+
+        TempData["Mensagem"] = "Reserva excluída.";
+        return RedirectToPage("./Index");
     }
 }

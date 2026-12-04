@@ -1,72 +1,51 @@
-@page
-@model AgenciaTurismo.Pages_Reservas.IndexModel
-
+﻿@page
+@model AgenciaTurismo.Pages.Reservas.IndexModel
+@* Exercício: 11 *@
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Reservas";
 }
 
-<h1>Index</h1>
+<h2>Reservas</h2>
 
 <p>
-    <a asp-page="Create">Create New</a>
+    <a asp-page="Create" class="btn btn-primary">Nova reserva</a>
 </p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Reserva[0].Cliente)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Reserva[0].PacoteTuristico)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Reserva[0].DataReserva)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Reserva[0].DataViagem)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Reserva[0].NomeResponsavel)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Reserva[0].IsDeleted)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Reserva[0].DeletedAt)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model.Reserva) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.Cliente.Email)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.PacoteTuristico.Titulo)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.DataReserva)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.DataViagem)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.NomeResponsavel)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.IsDeleted)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.DeletedAt)
-            </td>
-            <td>
-                <a asp-page="./Edit" asp-route-id="@item.Id">Edit</a> |
-                <a asp-page="./Details" asp-route-id="@item.Id">Details</a> |
-                <a asp-page="./Delete" asp-route-id="@item.Id">Delete</a>
-            </td>
-        </tr>
+
+@if (Model.Reservas.Count == 0)
+{
+    <p class="text-muted">Nenhuma reserva cadastrada.</p>
 }
-    </tbody>
-</table>
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Cliente</th>
+                <th>Pacote</th>
+                <th>Responsável</th>
+                <th>Data da viagem</th>
+                <th>Data da reserva</th>
+                <th>Diária (R$)</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Reservas)
+            {
+                <tr>
+                    <td>@item.Cliente?.Nome</td>
+                    <td>@item.PacoteTuristico?.Titulo</td>
+                    <td>@item.NomeResponsavel</td>
+                    <td>@item.DataViagem.ToString("dd/MM/yyyy")</td>
+                    <td>@item.DataReserva.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@item.PacoteTuristico?.Preco.ToString("C")</td>
+                    <td>
+                        <a asp-page="./Edit" asp-route-id="@item.Id">Editar</a> |
+                        <a asp-page="./Details" asp-route-id="@item.Id">Detalhes</a> |
+                        <a asp-page="./Delete" asp-route-id="@item.Id">Excluir</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

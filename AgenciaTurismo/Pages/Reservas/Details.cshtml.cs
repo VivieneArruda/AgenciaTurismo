@@ -1,43 +1,51 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+﻿// Exercício: 11
+using AgenciaTurismo.Data;
+using AgenciaTurismo.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
-using AgenciaTurismo.Data;
-using AgenciaTurismo.Models;
 
-namespace AgenciaTurismo.Pages_Reservas
+namespace AgenciaTurismo.Pages.Reservas;
+
+public class DetailsModel : PageModel
 {
-    public class DetailsModel : PageModel
+    private readonly AgenciaTurismoContext _context;
+
+    public DetailsModel(AgenciaTurismoContext context)
     {
-        private readonly AgenciaTurismo.Data.AgenciaTurismoContext _context;
+        _context = context;
+    }
 
-        public DetailsModel(AgenciaTurismo.Data.AgenciaTurismoContext context)
+    public Reserva Reserva { get; set; } = null!;
+
+    public string Destinos { get; set; } = string.Empty;
+
+    public async Task<IActionResult> OnGetAsync(int? id)
+    {
+        if (id == null)
         {
-            _context = context;
-        }
-
-        public Reserva Reserva { get; set; } = default!;
-
-        public async Task<IActionResult> OnGetAsync(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var reserva = await _context.Reservas.FirstOrDefaultAsync(m => m.Id == id);
-
-            if (reserva is not null)
-            {
-                Reserva = reserva;
-
-                return Page();
-            }
-
             return NotFound();
         }
+
+        var reserva = await _context.Reservas
+            .Include(r => r.Cliente)
+            .Include(r => r.PacoteTuristico!)
+                .ThenInclude(p => p.Destinos)
+                    .ThenInclude(d => d.PaisDestino)
+            .FirstOrDefaultAsync(r => r.Id == id);
+
+        if (reserva == null)
+        {
+            return NotFound();
+        }
+
+        Reserva = reserva;
+
+        if (reserva.PacoteTuristico != null)
+        {
+            Destinos = string.Join(", ", reserva.PacoteTuristico.Destinos.Select(d => $"{d.Nome} - {d.PaisDestino?.Nome}"));
+        }
+
+        return Page();
     }
 }

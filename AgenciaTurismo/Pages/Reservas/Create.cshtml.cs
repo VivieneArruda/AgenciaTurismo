@@ -1,46 +1,75 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+﻿// Exercício: 11
+using AgenciaTurismo.Data;
+using AgenciaTurismo.Models;
+using AgenciaTurismo.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using AgenciaTurismo.Data;
-using AgenciaTurismo.Models;
+using Microsoft.EntityFrameworkCore;
 
-namespace AgenciaTurismo.Pages_Reservas
+namespace AgenciaTurismo.Pages.Reservas;
+
+public class CreateModel : PageModel
 {
-    public class CreateModel : PageModel
+    private readonly AgenciaTurismoContext _context;
+    private readonly ReservaService _reservaService;
+
+    public CreateModel(AgenciaTurismoContext context, ReservaService reservaService)
     {
-        private readonly AgenciaTurismo.Data.AgenciaTurismoContext _context;
+        _context = context;
+        _reservaService = reservaService;
+    }
 
-        public CreateModel(AgenciaTurismo.Data.AgenciaTurismoContext context)
-        {
-            _context = context;
-        }
+    [BindProperty]
+    public Reserva Reserva { get; set; } = new();
 
-        public IActionResult OnGet()
+    public SelectList Clientes { get; set; } = null!;
+
+    public SelectList Pacotes { get; set; } = null!;
+
+    public async Task OnGetAsync()
+    {
+        await CarregarListasAsync();
+    }
+
+    public async Task<IActionResult> OnPostAsync()
+    {
+        if (!ModelState.IsValid)
         {
-        ViewData["ClienteId"] = new SelectList(_context.Clientes, "Id", "Email");
-        ViewData["PacoteTuristicoId"] = new SelectList(_context.PacotesTuristicos, "Id", "Titulo");
+            await CarregarListasAsync();
             return Page();
         }
 
-        [BindProperty]
-        public Reserva Reserva { get; set; } = default!;
+        var erro = await _reservaService.CriarAsync(Reserva);
 
-        // For more information, see https://aka.ms/RazorPagesCRUD.
-        public async Task<IActionResult> OnPostAsync()
+        if (erro != null)
         {
-            if (!ModelState.IsValid)
-            {
-                return Page();
-            }
-
-            _context.Reservas.Add(Reserva);
-            await _context.SaveChangesAsync();
-
-            return RedirectToPage("./Index");
+            ModelState.AddModelError(string.Empty, erro);
+            await CarregarListasAsync();
+            return Page();
         }
+
+        TempData["Mensagem"] = "Reserva cadastrada com sucesso.";
+        return RedirectToPage("./Index");
+    }
+
+    private async Task CarregarListasAsync()
+    {
+        var hoje = DateTime.Today;
+
+        var clientes = await _context.Clientes
+            .OrderBy(c => c.Nome)
+            .ToListAsync();
+
+        var pacotes = await _context.PacotesTuristicos
+            .Where(p => p.DataInicio > hoje)
+            .OrderBy(p => p.DataInicio)
+            .ToListAsync();
+
+        Clientes = new SelectList(clientes, "Id", "Nome");
+        Pacotes = new SelectList(
+            pacotes.Select(p => new { p.Id, Texto = $"{p.Titulo} - {p.DataInicio:dd/MM/yyyy}" }),
+            "Id",
+            "Texto");
     }
 }
